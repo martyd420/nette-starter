@@ -44,7 +44,7 @@ services:
 
   # Vite dev server with HMR; assets are served from http://localhost:5173
   node:
-    image: node:22-slim
+    image: node:24-slim
     working_dir: /app
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
     ports:

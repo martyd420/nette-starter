@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 
 ##############################
-# Base: PHP 8.2 + Apache     #
+# Base: PHP 8.4 + Apache     #
 ##############################
-FROM php:8.2-apache AS base
+FROM php:8.4-apache AS base
 
 # System libraries and the PHP extensions the application needs
 RUN apt-get update \
@@ -46,7 +46,7 @@ CMD ["apache2-foreground"]
 ##############################
 # Frontend assets (Vite)     #
 ##############################
-FROM node:22-slim AS assets
+FROM node:24-slim AS assets
 
 WORKDIR /app
 COPY package.json package-lock.json ./

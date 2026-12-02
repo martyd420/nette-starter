@@ -9,7 +9,7 @@ This project comes pre-configured with **[Bootstrap 5](https://github.com/twbs/b
 &nbsp;&nbsp;[![Nette Tester](https://github.com/martyd420/nette-starter/actions/workflows/Nette%20Tester.yml/badge.svg)](https://github.com/martyd420/nette-starter/actions/workflows/Nette%20Tester.yml)
 ## Features
 
-- **Stack**: [Nette 3.2](https://github.com/nette/nette), PHP 8.2+, [Vite](https://github.com/vitejs/vite) (HMR + auto reload for Latte templates).
+- **Stack**: [Nette 3.2](https://github.com/nette/nette), PHP 8.3+, [Vite](https://github.com/vitejs/vite) (HMR + auto reload for Latte templates).
 - **ORM**: [Doctrine 2](https://github.com/doctrine/orm) via [Nettrine](https://github.com/nettrine).
 - **Auth**: Pre-configured user registration, login, and basic management example
 - **Admin UI**: [Tabler Admin Dashboard](https://github.com/tabler/tabler) (Bootstrap 5) with a responsive layout.
@@ -36,8 +36,8 @@ This project comes pre-configured with **[Bootstrap 5](https://github.com/twbs/b
 
 ## Prerequisites
 
-- **PHP** >= 8.2
-- **Node.js** >= 20 (v22 recommended)
+- **PHP** >= 8.3
+- **Node.js** >= 20 (v24 recommended)
 - **MySQL** or **MariaDB** database
 
 ## Installation
