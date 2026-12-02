@@ -129,10 +129,24 @@ XDEBUG_MODE=debug docker compose up
 ### Production image
 
 A self-contained production image (baked code, `composer install --no-dev`,
-pre-built assets, tuned opcache) is built via the override file:
-```bash
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
-```
+pre-built assets, tuned opcache) is built via the override file. Compared to
+development it does not publish the database port, does not start Mailpit or the
+Vite server, and requires real database passwords:
+
+1. Create `private/config/local.neon` with the production database (host `db`,
+   user `nettestarter`, password = `DB_PASSWORD` below) and a real SMTP server.
+   It is not baked into the image; the container mounts it read-only.
+2. Set the database passwords, either exported in the shell or in an untracked
+   `.env` file next to `docker-compose.yml`:
+   ```bash
+   DB_ROOT_PASSWORD=change-me-root
+   DB_PASSWORD=change-me
+   ```
+   MariaDB applies them only when it initialises an empty data volume.
+3. Build and start:
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+   ```
 
 ## Development
 

@@ -1,16 +1,34 @@
 # Production override: builds the self-contained prod image (baked code,
 # composer --no-dev, compiled assets) and drops the dev-only services.
 #
-#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#   DB_ROOT_PASSWORD=... DB_PASSWORD=... \
+#     docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# The passwords can also live in an untracked .env file next to this one.
+# MariaDB only applies them when it initialises an empty data volume.
 services:
   app:
     build:
       target: prod
-    volumes: []
+    # Replace (not merge) the dev bind mount of the whole source tree: the code
+    # is baked into the image. Only the untracked config is mounted, read-only.
+    volumes: !override
+      - ./private/config/local.neon:/var/www/html/private/config/local.neon:ro
     environment:
       XDEBUG_MODE: "off"
 
-  # Vite is a build-time tool only; no dev server in production.
+  # Reachable only from the app container; no host port, no default passwords.
+  db:
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    ports: !reset []
+
+  # Dev-only services: Mailpit would catch production mail, Vite is a build-time tool.
+  mailpit:
+    profiles:
+      - donotstart
+
   node:
     profiles:
       - donotstart
