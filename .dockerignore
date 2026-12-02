@@ -11,3 +11,5 @@ web/assets
 tests
 doc
 *.md
+.env
+private/config/local.neon
