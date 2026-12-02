@@ -21,12 +21,12 @@
   "homepage": "https://github.com/martyd420/nette-starter#readme",
   "devDependencies": {
     "@nette/vite-plugin": "^1.0.2",
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "vite-plugin-full-reload": "^1.2.0"
   },
   "dependencies": {
     "@contributte/datagrid": "^7.1.0",
-    "@tabler/core": "^1.4.0",
+    "@tabler/core": "^1.8.0",
     "bootstrap": "^5.3.8",
     "naja": "^3.3.3",
     "nette-forms": "^3.5.3"

@@ -4,7 +4,7 @@ Guidance for AI agents (and humans) working in this repository.
 
 ## What this is
 
-A Nette 8.2+ web-application skeleton: Nette 3.2 (application/DI/forms/security),
+A PHP 8.3+ web-application skeleton: Nette 3.2 (application/DI/forms/security),
 Doctrine ORM via Nettrine, Latte templates, Vite-built assets, ublaboo/contributte
 datagrid, and contributte/translation. It ships with working user
 registration/login and a Tabler-based admin UI.
