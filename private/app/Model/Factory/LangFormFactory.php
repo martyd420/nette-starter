@@ -20,7 +20,8 @@ class LangFormFactory
 		$form->addSelect('lang', null, [
 			'en' => 'EN',
 			'cs' => 'CZ',
-		])->setDefaultValue($currentLang)
+		])->setTranslator(null) // language codes are not translatable
+			->setDefaultValue($currentLang)
 			->setHtmlAttribute('onchange', 'this.form.submit()');
 
 		$form->addSubmit('send', 'forms.change_language');
