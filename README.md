@@ -10,7 +10,7 @@ This project comes pre-configured with **[Bootstrap 5](https://github.com/twbs/b
 ## Features
 
 - **Stack**: [Nette 3.2](https://github.com/nette/nette), PHP 8.3+, [Vite](https://github.com/vitejs/vite) (HMR + auto reload for Latte templates).
-- **ORM**: [Doctrine 2](https://github.com/doctrine/orm) via [Nettrine](https://github.com/nettrine).
+- **ORM**: [Doctrine ORM 3](https://github.com/doctrine/orm) via [Nettrine](https://github.com/nettrine).
 - **Auth**: Pre-configured user registration, login, and basic management example
 - **Admin UI**: [Tabler Admin Dashboard](https://github.com/tabler/tabler) (Bootstrap 5) with a responsive layout.
 - **DataGrid**: Powerful datagrid via [ublaboo/datagrid](https://github.com/ublaboo/datagrid) and [@contributte/datagrid](https://github.com/contributte/datagrid).
@@ -37,7 +37,7 @@ This project comes pre-configured with **[Bootstrap 5](https://github.com/twbs/b
 ## Prerequisites
 
 - **PHP** >= 8.3
-- **Node.js** >= 20 (v24 recommended)
+- **Node.js** >= 20.19 (v24 recommended)
 - **MySQL** or **MariaDB** database
 
 ## Installation
@@ -50,13 +50,18 @@ This project comes pre-configured with **[Bootstrap 5](https://github.com/twbs/b
 
 2. **Install Frontend dependencies**
    ```bash
-   nvm use 22
+   nvm use 24
    npm install
    ```
 
 3. **Database Configuration**
  
-   Default configuration requires a local mysql/mariadb database `nsdb` (user: `nettestarter`, pass: `nettestarter123`). Use these credentials or override them in `private/config/local.neon`. Default database credentials are intended for **local development only**. See `private/config/local.neon.example` for reference.
+   Database and mailer credentials live in `private/config/local.neon`, which is
+   not committed. Create it from the example and fill in your local database
+   (e.g. `nsdb`, user `nettestarter`):
+   ```bash
+   cp private/config/local.neon.example private/config/local.neon
+   ```
 
 
 4. **Initialize Database**
@@ -80,9 +85,13 @@ database on the host. Only Docker and the Compose plugin are required.
 
 ### Development
 
-1. **Point the app at the containers.** `private/config/local.neon` is already
-   configured for Docker (`database.host: db`, mail routed to Mailpit). The
-   previous host-based values are kept commented out in the same file.
+1. **Point the app at the containers.** Create `private/config/local.neon` from
+   `private/config/local.neon.example` and use the Docker variant at the end of
+   that file (`database.host: db`, password `nettestarter123`, mail routed to
+   Mailpit):
+   ```bash
+   cp private/config/local.neon.example private/config/local.neon
+   ```
 
 2. **Start the stack:**
    ```bash
