@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Presentation\Admin\Users;
 
-use App\Model\Factory\FormFactory;
 use App\Model\User\Entity\Address;
 use App\Model\User\Entity\User;
 use App\Model\User\Enum\UserRole;
@@ -33,7 +32,6 @@ final class UsersPresenter extends BaseAdminPresenter
 		private readonly AddressRepository $addressRepository,
 		private readonly UserAdminFacade $userAdminFacade,
 		private readonly AddressFormFactory $addressFormFactory,
-		private readonly FormFactory $formFactory, // for the Bootstrap renderer examples
 	) {
 		parent::__construct();
 	}
@@ -168,7 +166,7 @@ final class UsersPresenter extends BaseAdminPresenter
 	/* Bootstrap Renderers Examples ***********************************************************************************/
 	protected function createComponentBootstrapForm(): Form
 	{
-		$form = $this->formFactory->create();
+		$form = new Form(); // the admin UI is not translated
 		$form->setRenderer(new BootstrapRenderer());
 
 		$form->addText('name', 'First Name')->setRequired('First Name is required');
@@ -179,13 +177,12 @@ final class UsersPresenter extends BaseAdminPresenter
 		$form->addRadioList('radio', 'Select option', ['Lorem ipsum', 'Lorem Lorem ipsum'])->setDefaultValue(0);
 		$form->addSubmit('send', 'Send');
 
-
 		return $form;
 	}
 
 	protected function createComponentHorizontalBootstrapForm(): Form
 	{
-		$form = $this->formFactory->create();
+		$form = new Form(); // the admin UI is not translated
 		$form->setRenderer(new BootstrapHorizontalRenderer());
 
 		$form->addText('name', 'Name');
@@ -197,9 +194,6 @@ final class UsersPresenter extends BaseAdminPresenter
 			->setDefaultValue(1);
 		$form->addSubmit('send', 'Send');
 
-
 		return $form;
 	}
-
-
 }
