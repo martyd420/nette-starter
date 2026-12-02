@@ -21,7 +21,7 @@
 		<div id="right">
 			{if $user->isLoggedIn()}
 				<span>{_strings.signed_in_as, [email => $user->identity->email]}</span>
-				<a n:href="Login:out">{_strings.logout}</a>
+				<a n:href="logout!">{_strings.logout}</a>
 			{else}
 				<a n:href=":Front:Login:default">{_strings.login}</a>
 				<a n:href=":Front:Register:default">{_strings.register}</a>

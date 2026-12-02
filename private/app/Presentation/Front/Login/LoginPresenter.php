@@ -25,11 +25,4 @@ class LoginPresenter extends BaseFrontPresenter
 
 		return $form;
 	}
-
-	public function actionOut(): void
-	{
-		$this->getUser()->logout();
-		$this->flashMessage($this->translator->translate('strings.logout_success'));
-		$this->redirect('Home:default');
-	}
 }

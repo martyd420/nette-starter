@@ -7,6 +7,7 @@ namespace App\Presentation\Front;
 use App\Model\Factory\LangFormFactory;
 use Nette;
 use Nette\Application\Attributes\Persistent;
+use Nette\Application\Attributes\Requires;
 use Nette\DI\Attributes\Inject;
 
 class BaseFrontPresenter extends Nette\Application\UI\Presenter
@@ -33,6 +34,20 @@ class BaseFrontPresenter extends Nette\Application\UI\Presenter
 		return $this->langFormFactory->create($this->lang, function (string $lang): void {
 			$this->redirect('this', ['lang' => $lang]);
 		});
+	}
+
+
+	/**
+	 * A signal rather than an action: a cross-site request fails the same-origin
+	 * check and Nette redirects back to the page without the signal, so a foreign
+	 * page cannot log the user out (logout CSRF).
+	 */
+	#[Requires(sameOrigin: true)]
+	public function handleLogout(): void
+	{
+		$this->getUser()->logout();
+		$this->flashMessage($this->translator->translate('strings.logout_success'));
+		$this->redirect('Home:default');
 	}
 
 }
