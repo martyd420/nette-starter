@@ -1,0 +1,17 @@
+# Copy this file to local.neon when running the development stack from
+# docker-compose.yml. Hosts are the Compose service names.
+
+parameters:
+	database:
+		host: db
+		port: 3306
+		dbname: nsdb
+		user: nettestarter
+		password: nettestarter123
+
+	mailer:
+		# Mailpit catches all outgoing mail, see http://localhost:8025
+		sendEmailsInDevMode: true
+		smtp:
+			host: mailpit
+			port: 1025

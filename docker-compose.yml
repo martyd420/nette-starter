@@ -4,10 +4,13 @@ services:
       context: .
       target: dev
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     volumes:
       - .:/var/www/html
     environment:
+      # Requests arrive from the Docker gateway, not 127.0.0.1, so debug mode has to be
+      # enabled explicitly. That is why every port here is published on loopback only.
+      APP_DEBUG: "${APP_DEBUG:-1}"
       # Export XDEBUG_MODE=debug to enable step debugging for a run
       XDEBUG_MODE: "${XDEBUG_MODE:-off}"
     extra_hosts:
@@ -26,7 +29,7 @@ services:
       MARIADB_PASSWORD: nettestarter123
     ports:
       # Host port 3307 avoids clashing with a database already running on the host
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:
@@ -39,8 +42,18 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "8025:8025"
-      - "1025:1025"
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+  # Database administration at http://localhost:8081, development only
+  adminer:
+    image: adminer:latest
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      - db
 
   # Vite dev server with HMR; assets are served from http://localhost:5173
   node:
@@ -48,7 +61,7 @@ services:
     working_dir: /app
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     volumes:
       - .:/app
 

@@ -1,35 +1,21 @@
 # Copy this file to local.neon and adjust for your environment.
 # local.neon is not committed to version control.
+# Running in Docker? Start from local.docker.neon.example instead.
 
 parameters:
 	database:
-		host: localhost
+		host: 127.0.0.1
+		port: 3306
 		dbname: nsdb
 		user: nettestarter
 		password: nettestarter123
 
 	mailer:
-		from: 'user@example.com'
+		from: 'info@example.com'
+		# In debug mode mail is discarded unless this is enabled.
+		sendEmailsInDevMode: false
 		smtp:
 			host: 'smtp.example.com'
 			username: 'user@example.com'
 			password: 'password'
 			encryption: 'ssl'
-
-# --- Docker setup ---------------------------------------------------------
-# When running via docker-compose (see the Docker section in README.md), use the
-# service hostnames instead. Mailpit catches all outgoing mail (UI on :8025).
-#
-# parameters:
-# 	database:
-# 		host: db
-# 		dbname: nsdb
-# 		user: nettestarter
-# 		password: nettestarter123
-#
-# 	mailer:
-# 		from: 'info@example.com'
-# 		sendEmailsInDevMode: true
-# 		smtp:
-# 			host: mailpit
-# 			port: 1025

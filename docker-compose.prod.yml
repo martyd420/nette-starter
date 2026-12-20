@@ -14,7 +14,11 @@ services:
     # is baked into the image. Only the untracked config is mounted, read-only.
     volumes: !override
       - ./private/config/local.neon:/var/www/html/private/config/local.neon:ro
+    # The development ports are bound to loopback; publish the application itself.
+    ports: !override
+      - "${APP_PORT:-8080}:80"
     environment:
+      APP_DEBUG: "0"
       XDEBUG_MODE: "off"
 
   # Reachable only from the app container; no host port, no default passwords.
@@ -24,7 +28,12 @@ services:
       MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
     ports: !reset []
 
-  # Dev-only services: Mailpit would catch production mail, Vite is a build-time tool.
+  # Dev-only services: Adminer must never be public, Mailpit would catch
+  # production mail and Vite is a build-time tool.
+  adminer:
+    profiles:
+      - donotstart
+
   mailpit:
     profiles:
       - donotstart

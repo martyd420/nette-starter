@@ -16,25 +16,47 @@ class Bootstrap
 	{
 		$this->rootDir = dirname(__DIR__);
 		$this->configurator = new Configurator();
+		$this->configurator->setDebugMode(self::isDebugMode());
 		$this->configurator->setTempDirectory($this->rootDir . '/temp');
 	}
 
 
+	/**
+	 * The APP_DEBUG environment variable wins when it is set; otherwise debug mode
+	 * is on only for requests coming from localhost. Never set APP_DEBUG=1 on
+	 * a publicly reachable server.
+	 */
+	public static function isDebugMode(): bool
+	{
+		$env = getenv('APP_DEBUG');
+
+		return $env === false || $env === ''
+			? Configurator::detectDebugMode()
+			: filter_var($env, FILTER_VALIDATE_BOOL);
+	}
+
+
+	/** Entry point of the web application and the console. */
 	public function boot(): Nette\DI\Container
 	{
-		//$this->configurator->setDebugMode('secret@23.75.345.200'); // enable for your remote IP
 		$this->configurator->enableTracy($this->rootDir . '/log');
 
+		return $this->createContainer($this->rootDir . '/config/local.neon');
+	}
+
+
+	/** Builds the container alone; tests pass their own file instead of local.neon. */
+	public function createContainer(string $localConfig): Nette\DI\Container
+	{
 		$this->configurator->createRobotLoader()
 			->addDirectory(__DIR__)
 			->register();
 
-		$configDir = $this->rootDir . '/config';
-		$this->configurator->addConfig($configDir . '/common.neon');
-		$this->configurator->addConfig($configDir . '/services.neon');
+		$this->configurator->addConfig($this->rootDir . '/config/common.neon');
+		$this->configurator->addConfig($this->rootDir . '/config/services.neon');
 
-		if (file_exists($configDir . '/local.neon')) {
-			$this->configurator->addConfig($configDir . '/local.neon');
+		if (is_file($localConfig)) {
+			$this->configurator->addConfig($localConfig);
 		}
 
 		return $this->configurator->createContainer();

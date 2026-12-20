@@ -4,7 +4,8 @@ parameters:
 	# Database credentials belong to local.neon (not committed),
 	# see local.neon.example. Defaults here only document the structure.
 	database:
-		host: localhost
+		host: 127.0.0.1
+		port: 3306
 		dbname: nsdb
 		user: ''
 		password: ''
@@ -41,7 +42,7 @@ assets:
 	mapping:
 		default:
 			path: assets
-			type: vite  # Uncomment to activate Vite for asset building
+			type: vite
 
 
 di:
@@ -79,6 +80,7 @@ nettrine.dbal:
 	connections:
 		default:
 			host: %database.host%
+			port: %database.port%
 			driver: pdo_mysql
 			dbname: %database.dbname%
 			user: %database.user%
