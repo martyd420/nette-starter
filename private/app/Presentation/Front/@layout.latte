@@ -15,7 +15,7 @@
 	<nav>
 		<div id="left">
 			<a n:href=":Front:Home:default">{_strings.home}</a>
-			<a n:href=":Admin:Users:default">ADMIN</a>
+			<a n:if="$user->isInRole('admin') || $user->isInRole('superadmin')" n:href=":Admin:Dashboard:default">{_strings.administration}</a>
 		</div>
 
 		<div id="right">

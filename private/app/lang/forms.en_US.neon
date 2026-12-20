@@ -9,3 +9,4 @@ please_enter_surname: Please enter surname
 create_account: Create Account
 login: Sign In
 change_language: Change language
+password_too_short: "Password must be at least %d characters long."

@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace App\Presentation\Front\Login;
 
 use App\Model\Factory\FormFactory;
+use App\Model\User\Exception\TooManyLoginAttemptsException;
 use App\Model\User\Exception\UserBannedException;
+use App\Model\User\Exception\UserNotActiveException;
 use Nette;
 use Nette\Application\UI\Form;
 use stdClass;
 
 class LoginFormFactory
 {
-	/** @var array<callable> */
-	public array $onSuccess = [];
-
 	public function __construct(
 		private Nette\Security\User $user,
 		private FormFactory $formFactory,
@@ -35,8 +34,12 @@ class LoginFormFactory
 		$form->onSuccess[] = function (Form $form, stdClass $data): void {
 			try {
 				$this->user->login($data->email, $data->password);
+			} catch (TooManyLoginAttemptsException $e) {
+				$form->addError('strings.too_many_attempts');
 			} catch (UserBannedException $e) {
 				$form->addError('strings.user_banned');
+			} catch (UserNotActiveException $e) {
+				$form->addError('strings.user_not_active');
 			} catch (Nette\Security\AuthenticationException $e) {
 				$form->addError('strings.invalid_credentials');
 			}

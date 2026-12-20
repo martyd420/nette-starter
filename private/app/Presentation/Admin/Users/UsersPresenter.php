@@ -8,6 +8,8 @@ use App\Model\User\Entity\Address;
 use App\Model\User\Entity\User;
 use App\Model\User\Enum\UserRole;
 use App\Model\User\Enum\UserStatus;
+use App\Model\User\Exception\DuplicateEmailException;
+use App\Model\User\Exception\UserChangeNotAllowedException;
 use App\Model\User\Exception\UserNotFoundException;
 use App\Model\User\Facade\UserAdminFacade;
 use App\Model\User\Facade\UserUpdateData;
@@ -147,8 +149,8 @@ final class UsersPresenter extends BaseAdminPresenter
 		);
 
 		try {
-			$this->userAdminFacade->updateUser($this->editedUser->id, $data);
-		} catch (UserNotFoundException $e) {
+			$this->userAdminFacade->updateUser($this->editedUser->id, $data, (int) $this->getUser()->getId());
+		} catch (UserNotFoundException | UserChangeNotAllowedException | DuplicateEmailException $e) {
 			$form->addError($e->getMessage());
 
 			return;

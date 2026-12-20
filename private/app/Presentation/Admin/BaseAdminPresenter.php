@@ -11,9 +11,18 @@ class BaseAdminPresenter extends Nette\Application\UI\Presenter
 {
 	public function startup(): void
 	{
-		if (!$this->getUser()->isLoggedIn() || !$this->getUser()->isInRole(UserRole::Admin->value)) {
+		parent::startup();
+
+		if (!$this->getUser()->isLoggedIn()) {
 			$this->redirect(':Front:Login:');
 		}
-		parent::startup();
+
+		foreach (UserRole::Administrators as $role) {
+			if ($this->getUser()->isInRole($role->value)) {
+				return;
+			}
+		}
+
+		$this->error('Administrators only.', Nette\Http\IResponse::S403_Forbidden);
 	}
 }

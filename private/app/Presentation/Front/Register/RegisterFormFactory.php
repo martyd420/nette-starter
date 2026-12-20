@@ -8,15 +8,13 @@ use App\Model\Factory\FormFactory;
 use App\Model\User\Exception\DuplicateEmailException;
 use App\Model\User\Facade\RegistrationData;
 use App\Model\User\Facade\UserRegistrationFacade;
+use App\Model\User\Service\PasswordService;
 use Nette\Application\UI\Form;
 use Nette\Forms\Controls\BaseControl;
 use stdClass;
 
 class RegisterFormFactory
 {
-	/** @var array<callable> */
-	public array $onSuccess = [];
-
 	public function __construct(
 		private UserRegistrationFacade $registrationFacade,
 		private FormFactory $formFactory,
@@ -30,7 +28,8 @@ class RegisterFormFactory
 			->setRequired('forms.please_enter_email');
 
 		$form->addPassword('password', 'forms.password')
-			->setRequired('forms.please_enter_password');
+			->setRequired('forms.please_enter_password')
+			->addRule(Form::MinLength, 'forms.password_too_short', PasswordService::MinLength);
 
 		$form->addText('firstName', 'forms.name')
 			->setRequired('forms.please_enter_name');
@@ -53,7 +52,7 @@ class RegisterFormFactory
 			} catch (DuplicateEmailException $e) {
 				/** @var BaseControl $emailControl */
 				$emailControl = $form['email'];
-				$emailControl->addError($e->getMessage());
+				$emailControl->addError('strings.email_taken');
 			}
 		};
 

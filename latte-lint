@@ -5,6 +5,7 @@ require __DIR__ . '/private/vendor/autoload.php';
 
 $path = $argv[1] ?? 'app';
 
+putenv('APP_DEBUG=1'); // a development tool: rebuild the container after code changes
 $bootstrap = new App\Bootstrap;
 $container = $bootstrap->boot();
 $latte = $container->getByType(Nette\Bridges\ApplicationLatte\TemplateFactory::class)

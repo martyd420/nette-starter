@@ -15,3 +15,7 @@ login_success: "Byl jste úspěšně přihlášen."
 register_success: "Registrace byla úspěšná. Nyní se můžete přihlásit."
 logout_success: "Byl jste odhlášen."
 user_banned: Uživatel zablokován.
+user_not_active: Tento účet není aktivní.
+too_many_attempts: "Příliš mnoho neúspěšných pokusů. Zkuste to prosím znovu za 15 minut."
+email_taken: "Účet s tímto e-mailem už existuje."
+administration: Administrace

@@ -6,9 +6,12 @@ namespace App\Model\User\Facade;
 
 use App\Model\User\Entity\User;
 use App\Model\User\Entity\UserProfile;
-use App\Model\User\Enum\UserStatus;
+use App\Model\User\Enum\UserRole;
+use App\Model\User\Exception\DuplicateEmailException;
+use App\Model\User\Exception\UserChangeNotAllowedException;
 use App\Model\User\Exception\UserNotFoundException;
 use App\Model\User\Repository\UserRepository;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
 class UserAdminFacade
 {
@@ -17,12 +20,20 @@ class UserAdminFacade
 	) {
 	}
 
-	/** @throws UserNotFoundException */
-	public function updateUser(int $id, UserUpdateData $data): void
+	/**
+	 * @param int $actorId the administrator making the change
+	 * @throws UserNotFoundException
+	 * @throws UserChangeNotAllowedException
+	 * @throws DuplicateEmailException
+	 */
+	public function updateUser(int $id, UserUpdateData $data, int $actorId): void
 	{
-		$user = $this->userRepository->getById($id);
-		if (!$user) {
-			throw new UserNotFoundException("User $id not found.");
+		$user = $this->getUser($id);
+		$this->checkPermission($user, $data, $this->getUser($actorId));
+
+		$sameEmail = $this->userRepository->findByEmail($data->email);
+		if ($sameEmail !== null && $sameEmail->id !== $id) {
+			throw new DuplicateEmailException("Email {$data->email} already exists.");
 		}
 
 		$user->email = $data->email;
@@ -39,12 +50,31 @@ class UserAdminFacade
 		$profile->firstName = $data->firstName;
 		$profile->lastName = $data->lastName;
 
-		$this->userRepository->save($user);
+		try {
+			$this->userRepository->save($user);
+		} catch (UniqueConstraintViolationException $e) {
+			// Somebody else took the address after the check above.
+			throw new DuplicateEmailException("Email {$data->email} already exists.", previous: $e);
+		}
 	}
 
-	public function banUser(User $user): void
+	/** @throws UserNotFoundException */
+	private function getUser(int $id): User
 	{
-		$user->status = UserStatus::Banned;
-		$this->userRepository->save($user);
+		return $this->userRepository->getById($id) ?? throw new UserNotFoundException("User $id not found.");
+	}
+
+	private function checkPermission(User $user, UserUpdateData $data, User $actor): void
+	{
+		$involvesSuperAdmin = $data->role === UserRole::SuperAdmin
+			|| in_array(UserRole::SuperAdmin, $user->roles, true);
+
+		if ($involvesSuperAdmin && !in_array(UserRole::SuperAdmin, $actor->roles, true)) {
+			throw new UserChangeNotAllowedException('Only a superadmin can manage superadmin accounts.');
+		}
+
+		if ($user->id === $actor->id && ([$data->role] !== $user->roles || $data->status !== $user->status)) {
+			throw new UserChangeNotAllowedException('You cannot change your own role or status.');
+		}
 	}
 }

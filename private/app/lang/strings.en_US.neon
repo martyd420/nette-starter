@@ -15,3 +15,7 @@ login_success: "You have successfully logged in."
 register_success: "Registration was successful. You can now log in."
 logout_success: "You have been logged out."
 user_banned: User banned.
+user_not_active: This account is not active.
+too_many_attempts: "Too many failed attempts. Please try again in 15 minutes."
+email_taken: "An account with this e-mail already exists."
+administration: Administration

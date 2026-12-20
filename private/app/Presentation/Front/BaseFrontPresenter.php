@@ -25,6 +25,11 @@ class BaseFrontPresenter extends Nette\Application\UI\Presenter
 	public function startup(): void
 	{
 		parent::startup();
+
+		if (!in_array($this->lang, $this->translator->getLocalesWhitelist() ?? [], true)) {
+			$this->error("Unknown language '$this->lang'.");
+		}
+
 		$this->translator->setLocale($this->lang);
 	}
 

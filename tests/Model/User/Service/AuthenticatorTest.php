@@ -8,8 +8,10 @@ use App\Model\User\Entity\User;
 use App\Model\User\Enum\UserRole;
 use App\Model\User\Enum\UserStatus;
 use App\Model\User\Exception\UserBannedException;
+use App\Model\User\Exception\UserNotActiveException;
 use App\Model\User\Repository\UserRepository;
 use App\Model\User\Service\Authenticator;
+use App\Model\User\Service\LoginThrottleService;
 use App\Model\User\Service\PasswordService;
 use Nette\Security\AuthenticationException;
 use Nette\Security\Passwords;
@@ -60,6 +62,18 @@ class AuthenticatorTest extends \Tester\TestCase
 		);
 	}
 
+	public function testUnconfirmedUserIsRejected(): void
+	{
+		$user = $this->createUser('secret123');
+		$user->status = UserStatus::Unconfirmed;
+		$authenticator = $this->createAuthenticator($user);
+
+		Assert::exception(
+			fn () => $authenticator->authenticate($user->email, 'secret123'),
+			UserNotActiveException::class,
+		);
+	}
+
 	public function testValidLoginReturnsIdentityWithStringRoles(): void
 	{
 		$user = $this->createUser('secret123', UserRole::Admin);
@@ -93,7 +107,25 @@ class AuthenticatorTest extends \Tester\TestCase
 			}
 		};
 
-		return new Authenticator($repository, $this->passwordService, new NullLogger());
+		$throttle = new class () extends LoginThrottleService {
+			public function __construct()
+			{
+			}
+
+			public function check(string $email): void
+			{
+			}
+
+			public function recordFailure(string $email): void
+			{
+			}
+
+			public function clear(string $email): void
+			{
+			}
+		};
+
+		return new Authenticator($repository, $this->passwordService, $throttle, new NullLogger());
 	}
 }
 

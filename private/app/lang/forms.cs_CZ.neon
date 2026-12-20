@@ -9,3 +9,4 @@ please_enter_surname: Zadejte prosím příjmení
 create_account: Vytvořit účet
 login: Přihlásit se
 change_language: Změnit jazyk
+password_too_short: "Heslo musí mít alespoň %d znaků."

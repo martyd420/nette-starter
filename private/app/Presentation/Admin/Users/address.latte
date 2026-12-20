@@ -24,6 +24,7 @@
                         </div>
                         <div class="card-body">
                             {form addressForm}
+                                <div n:foreach="$form->getOwnErrors() as $error" class="alert alert-danger">{$error}</div>
                                 <div class="mb-3">
                                     {label type, class => 'form-label' /}
                                     {input type, class => 'form-select'}

@@ -10,4 +10,7 @@ enum UserRole: string
 	case Customer = 'customer';
 	case Admin = 'admin';
 	case SuperAdmin = 'superadmin';
+
+	/** Roles allowed to enter the administration. */
+	public const Administrators = [self::Admin, self::SuperAdmin];
 }
