@@ -1,9 +1,9 @@
 {
 	"name": "martyd420/nette-starter",
-	"description": "Nette Starter",
-	"keywords": ["nette"],
+	"description": "Web application skeleton with Nette, Doctrine ORM, Vite, user accounts and an admin UI",
+	"keywords": ["nette", "doctrine", "skeleton", "starter", "vite", "tabler"],
 	"type": "project",
-	"license": ["MIT", "BSD-3-Clause", "GPL-2.0-only", "GPL-3.0-only"],
+	"license": "MIT",
 	"require": {
 		"php": ">= 8.3",
 		"nette/application": "^3.2.3",

@@ -1,4 +1,4 @@
-![Dashboard](doc/screenshots/screenshot_1.png)
+![User administration](doc/screenshots/screenshot_1.png)
 
 A web application skeleton built with **[Nette Framework](https://github.com/nette/nette)**, **[Nettrine](https://github.com/nettrine)** (Doctrine ORM for Nette), and **[Vite](https://github.com/vitejs/vite)**, featuring ready-to-use **user login/registration**, **translations** via **[contributte/translation](https://github.com/contributte/translation)** and **[contributte/datagrid](https://github.com/contributte/datagrid)**.
 This project comes pre-configured with **[Bootstrap 5](https://github.com/twbs/bootstrap)** and **[Tabler](https://github.com/tabler/tabler)** for a responsive administration UI.
@@ -7,11 +7,13 @@ This project comes pre-configured with **[Bootstrap 5](https://github.com/twbs/b
 &nbsp;&nbsp;[![PHPStan & CS](https://github.com/martyd420/nette-starter/actions/workflows/phpstan.yml/badge.svg)](https://github.com/martyd420/nette-starter/actions/workflows/phpstan.yml)
 &nbsp;&nbsp;[![NPM Build](https://github.com/martyd420/nette-starter/actions/workflows/NPM%20Build.yml/badge.svg)](https://github.com/martyd420/nette-starter/actions/workflows/NPM%20Build.yml)
 &nbsp;&nbsp;[![Nette Tester](https://github.com/martyd420/nette-starter/actions/workflows/Nette%20Tester.yml/badge.svg)](https://github.com/martyd420/nette-starter/actions/workflows/Nette%20Tester.yml)
+&nbsp;&nbsp;[![Installation](https://github.com/martyd420/nette-starter/actions/workflows/Installation.yml/badge.svg)](https://github.com/martyd420/nette-starter/actions/workflows/Installation.yml)
+
 ## Features
 
 - **Stack**: [Nette 3.2](https://github.com/nette/nette), PHP 8.3+, [Vite](https://github.com/vitejs/vite) (HMR + auto reload for Latte templates).
 - **ORM**: [Doctrine ORM 3](https://github.com/doctrine/orm) via [Nettrine](https://github.com/nettrine).
-- **Auth**: Pre-configured user registration, login, and basic management example
+- **Auth**: User registration, login with a limit on failed attempts, password reset by e-mail, roles, and user management.
 - **Admin UI**: [Tabler Admin Dashboard](https://github.com/tabler/tabler) (Bootstrap 5) with a responsive layout.
 - **DataGrid**: Powerful datagrid via [ublaboo/datagrid](https://github.com/ublaboo/datagrid) and [@contributte/datagrid](https://github.com/contributte/datagrid).
 - **AJAX**: AJAX support via [Naja](https://naja.js.org/).
@@ -19,7 +21,7 @@ This project comes pre-configured with **[Bootstrap 5](https://github.com/twbs/b
 - **Assets**: Nette assets support with [Vite](https://github.com/vitejs/vite).
 - **Tools**: PHP-CS-Fixer for code style, PHPStan for static analysis, Nette Tester for testing, and Tracy for debugging.
 - **CLI**: Console support via [contributte/console](https://github.com/contributte/console).
-- **Icons**: [Bootstrap Icons](https://icons.getbootstrap.com/) (CDN).
+- **Icons**: [Bootstrap Icons](https://icons.getbootstrap.com/), bundled; no assets are loaded from third-party servers.
 - **Forms**: Custom `BootstrapRenderer` and `BootstrapHorizontalRenderer` for easy Bootstrap 5 form rendering in administration.
 
 ## Project Structure
@@ -36,7 +38,7 @@ This project comes pre-configured with **[Bootstrap 5](https://github.com/twbs/b
 
 ## Prerequisites
 
-- **PHP** >= 8.3
+- **PHP** >= 8.3 with the `pdo_mysql`, `intl` and `mbstring` extensions
 - **Node.js** >= 20.19 (v24 recommended)
 - **MySQL** or **MariaDB** database
 
@@ -54,28 +56,39 @@ This project comes pre-configured with **[Bootstrap 5](https://github.com/twbs/b
    npm install
    ```
 
-3. **Database Configuration**
- 
+3. **Create a database**
+
+   Skip this if you already have one. In the MariaDB or MySQL console:
+   ```sql
+   CREATE DATABASE nsdb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'nettestarter'@'localhost' IDENTIFIED BY 'nettestarter123';
+   GRANT ALL ON nsdb.* TO 'nettestarter'@'localhost';
+   ```
+
+4. **Configure the application**
+
    Database and mailer credentials live in `private/config/local.neon`, which is
-   not committed. Create it from the example and fill in your local database
-   (e.g. `nsdb`, user `nettestarter`):
+   not committed. Create it from the example and adjust it:
    ```bash
    cp private/config/local.neon.example private/config/local.neon
    ```
 
+5. **Initialize the database**
 
-4. **Initialize Database**
- 
-   Run the following command to create the schema and load default fixtures (admin user):
+   This drops **every table** in the configured database, runs the migrations and
+   loads development data including an administrator:
    ```bash
    composer db:reset
    ```
 
-5. **Build Assets**
-   For production build:
+6. **Build the assets and start the server**
    ```bash
    npm run build
+   php -S localhost:8000 -t web
    ```
+
+   Open http://localhost:8000 and sign in with the
+   [default credentials](#default-credentials).
 
 ## Docker
 
@@ -86,11 +99,9 @@ database on the host. Only Docker and the Compose plugin are required.
 ### Development
 
 1. **Point the app at the containers.** Create `private/config/local.neon` from
-   `private/config/local.neon.example` and use the Docker variant at the end of
-   that file (`database.host: db`, password `nettestarter123`, mail routed to
-   Mailpit):
+   the Docker example:
    ```bash
-   cp private/config/local.neon.example private/config/local.neon
+   cp private/config/local.docker.neon.example private/config/local.neon
    ```
 
 2. **Start the stack:**
@@ -98,13 +109,15 @@ database on the host. Only Docker and the Compose plugin are required.
    docker compose up --build
    ```
    On first start the `app` container installs the Composer dependencies
-   automatically. Services exposed on the host:
+   automatically. Services are published on `127.0.0.1` only, because the
+   application runs in debug mode (`APP_DEBUG=1`):
 
    | Service | URL / port | Notes |
    | --- | --- | --- |
    | Application (Apache) | http://localhost:8080 | document root `web/` |
    | Vite dev server (HMR) | http://localhost:5173 | started by the `node` service |
    | Mailpit (caught mail) | http://localhost:8025 | SMTP on `1025` |
+   | Adminer | http://localhost:8081 | database administration |
    | MariaDB | `localhost:3307` | db `nsdb`, user `nettestarter` |
 
 3. **Initialize the database** (schema + fixtures) once the containers are up:
@@ -130,11 +143,12 @@ XDEBUG_MODE=debug docker compose up
 
 A self-contained production image (baked code, `composer install --no-dev`,
 pre-built assets, tuned opcache) is built via the override file. Compared to
-development it does not publish the database port, does not start Mailpit or the
-Vite server, and requires real database passwords:
+development it does not publish the database port, does not start Adminer, Mailpit or
+the Vite server, turns debug mode off, and requires real database passwords:
 
 1. Create `private/config/local.neon` with the production database (host `db`,
-   user `nettestarter`, password = `DB_PASSWORD` below) and a real SMTP server.
+   user `nettestarter`, password = `DB_PASSWORD` below), a real SMTP server and
+   `appUrl`, the public URL used for links in e-mails.
    It is not baked into the image; the container mounts it read-only.
 2. Set the database passwords, either exported in the shell or in an untracked
    `.env` file next to `docker-compose.yml`:
@@ -147,6 +161,38 @@ Vite server, and requires real database passwords:
    ```bash
    docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
    ```
+   The application listens on port 8080, or on `APP_PORT` if you set it.
+4. Create the schema and the first administrator (asks for a password):
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -u www-data app \
+     php private/cli/console.php migrations:migrate --no-interaction
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -u www-data app \
+     php private/cli/console.php app:create-admin you@example.com
+   ```
+
+## Deployment without Docker
+
+1. Point the document root to `web/` and make `private/temp` and `private/log`
+   writable for the web server. Nothing else from the project may be public.
+2. Create `private/config/local.neon` with the database, the mailer and `appUrl`.
+3. Install, build and migrate:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   npm ci && npm run build
+   php private/cli/console.php migrations:migrate --no-interaction
+   php private/cli/console.php app:create-admin you@example.com
+   ```
+4. Delete `private/temp/cache` after every deployment and every change of the
+   configuration. Outside debug mode the cache is never refreshed automatically.
+
+Debug mode turns on for requests from `127.0.0.1`. If a reverse proxy on the same
+machine does not send `X-Forwarded-For`, set `APP_DEBUG=0` for PHP, otherwise
+visitors would see Tracy. Also list the proxy in `local.neon`, so that the
+application knows the real client address, which the login limit depends on:
+```neon
+http:
+	proxy: 127.0.0.1
+```
 
 ## Development
 
@@ -168,18 +214,34 @@ Access the application at: `http://localhost:8000`
 ### 3. Database Management
 For further database changes during development, you can use Doctrine migrations or schema-tool via console:
 ```bash
-# Generate migration
+# Generate a migration from the changes in entities
 php private/cli/console.php migrations:diff
 
 # Apply migrations
 php private/cli/console.php migrations:migrate
 ```
 
+The console runs without debug mode, so it does not notice new services or
+a changed configuration. Run it with `APP_DEBUG=1`, or delete `private/temp/cache`.
+
+### Tests
+
+`composer tester` runs unit tests. Integration tests need a database of their own,
+which they **wipe**; its name has to contain `test`. Without these variables they
+are skipped:
+```bash
+export TEST_DB_HOST=127.0.0.1 TEST_DB_PORT=3306 TEST_DB_NAME=starter_test
+export TEST_DB_USER=starter TEST_DB_PASSWORD=starter
+composer tester
+```
+
+`tests/smoke.sh <url> <admin e-mail> <password>` checks a running instance over HTTP.
+
 ## Default Credentials
 
-The `composer db:reset` command creates a default administrator account - **development only credentials**:
+The `composer db:reset` command creates a default administrator with the `superadmin` role - **development only credentials**:
 
-- **Email:** `starter@pcdr.cz`
+- **Email:** `admin@example.com`
 - **Password:** `123456`
 
 ## Available Commands
@@ -187,11 +249,12 @@ The `composer db:reset` command creates a default administrator account - **deve
 ### Composer Scripts
 Defined in `composer.json`:
 
-- `composer db:reset`: **Destructive!** Drops the database schema, clears cache, creates new schema, and loads fixtures.
+- `composer db:reset`: **Destructive!** Clears the cache, drops every table in the configured database, runs migrations, and loads fixtures.
 - `composer cs:check`: Checks code style with PHP-CS-Fixer (dry-run).
 - `composer cs:fix`: Automatically fixes code style with PHP-CS-Fixer.
 - `composer phpstan`: Runs static analysis on `private/app`.
-- `composer tester`: Runs unit/integration tests.
+- `composer tester`: Runs unit and integration tests.
+- `php private/cli/console.php app:create-admin <email>`: Creates an administrator.
 - `php private/cli/console.php`: Access to various Doctrine and system commands.
 
 ### NPM Scripts
@@ -206,4 +269,13 @@ Defined in `package.json`:
 
 ![User Edit](doc/screenshots/screenshot_3.png)
 
-![User Edit](doc/screenshots/screenshot_4.png)
+![Form examples in dark mode](doc/screenshots/screenshot_4.png)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in
+[SECURITY.md](SECURITY.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE)
