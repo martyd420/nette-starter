@@ -11,9 +11,6 @@ final class RegistrationData
 		public readonly string $password,
 		public readonly string $firstName,
 		public readonly string $lastName,
-		public readonly string $street,
-		public readonly string $city,
-		public readonly string $zip,
 	) {
 	}
 }

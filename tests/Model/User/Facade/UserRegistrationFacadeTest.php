@@ -63,9 +63,6 @@ class UserRegistrationFacadeTest extends \Tester\TestCase
 			password: 'secret123',
 			firstName: 'John',
 			lastName: 'Doe',
-			street: 'Main 1',
-			city: 'Town',
-			zip: '12345',
 		);
 	}
 }

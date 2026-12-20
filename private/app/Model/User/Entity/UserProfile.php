@@ -27,12 +27,6 @@ class UserProfile
 	#[ORM\Column(type: 'string', nullable: true)]
 	public ?string $phone = null;
 
-	#[ORM\Column(type: 'string', nullable: true)]
-	public ?string $companyName = null;
-
-	#[ORM\Column(type: 'string', nullable: true)]
-	public ?string $vatId = null;
-
 	public function __construct(User $user)
 	{
 		$this->user = $user;

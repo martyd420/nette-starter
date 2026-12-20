@@ -38,15 +38,6 @@ class RegisterFormFactory
 		$form->addText('lastName', 'forms.surname')
 			->setRequired('forms.please_enter_surname');
 
-		$form->addText('street', 'forms.street')
-			->setRequired('forms.please_enter_street');
-
-		$form->addText('city', 'forms.city')
-			->setRequired('forms.please_enter_city');
-
-		$form->addText('zip', 'forms.zip')
-			->setRequired('forms.please_enter_zip');
-
 		$form->addSubmit('send', 'forms.create_account');
 
 		$form->onSuccess[] = function (Form $form, stdClass $values): void {
@@ -55,9 +46,6 @@ class RegisterFormFactory
 				password: $values->password,
 				firstName: $values->firstName,
 				lastName: $values->lastName,
-				street: $values->street,
-				city: $values->city,
-				zip: $values->zip,
 			);
 
 			try {

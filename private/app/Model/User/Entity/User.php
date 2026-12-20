@@ -37,10 +37,6 @@ class User
 	#[ORM\Column(type: 'datetime_immutable')]
 	public DateTimeImmutable $createdAt;
 
-	#[ORM\ManyToOne(targetEntity: UserGroup::class)]
-	#[ORM\JoinColumn(nullable: true)]
-	public ?UserGroup $group = null;
-
 	#[ORM\OneToOne(mappedBy: 'user', targetEntity: UserProfile::class)]
 	public ?UserProfile $profile = null;
 
@@ -60,6 +56,6 @@ class User
 
 	public function getName(): string
 	{
-		return $this->profile?->firstName . ' ' . $this->profile?->lastName;
+		return trim($this->profile?->firstName . ' ' . $this->profile?->lastName);
 	}
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Model\User\Facade;
 
 use App\Model\User\Entity\User;
-use App\Model\User\Entity\UserGroup;
 use App\Model\User\Entity\UserProfile;
 use App\Model\User\Enum\UserStatus;
 use App\Model\User\Exception\UserNotFoundException;
@@ -46,12 +45,6 @@ class UserAdminFacade
 	public function banUser(User $user): void
 	{
 		$user->status = UserStatus::Banned;
-		$this->userRepository->save($user);
-	}
-
-	public function setUserGroup(User $user, ?UserGroup $group): void
-	{
-		$user->group = $group;
 		$this->userRepository->save($user);
 	}
 }

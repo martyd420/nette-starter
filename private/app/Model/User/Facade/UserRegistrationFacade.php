@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Model\User\Facade;
 
-use App\Model\User\Entity\Address;
 use App\Model\User\Entity\User;
 use App\Model\User\Entity\UserProfile;
-use App\Model\User\Enum\AddressType;
 use App\Model\User\Event\UserRegisteredEvent;
 use App\Model\User\Exception\DuplicateEmailException;
 use App\Model\User\Repository\UserRepository;
@@ -41,8 +39,6 @@ class UserRegistrationFacade
 			$profile->lastName = $data->lastName;
 			$user->profile = $profile;
 			$em->persist($profile);
-
-			$em->persist(new Address($user, AddressType::Billing, $data->street, $data->city, $data->zip));
 		});
 
 		$this->eventDispatcher->dispatch(new UserRegisteredEvent($user));

@@ -16,7 +16,7 @@ class UserTest extends \Tester\TestCase
 	{
 		$user = new User('test@example.com', 'hash');
 
-		Assert::same(' ', $user->getName());
+		Assert::same('', $user->getName());
 
 		$profile = new UserProfile($user);
 		$profile->firstName = 'John';
