@@ -44,6 +44,7 @@ jobs:
           npm run build
       - name: Run
         working-directory: ${{ runner.temp }}/app
+        shell: bash # enables pipefail, so that tee does not hide a failure
         run: |
           php -S 127.0.0.1:8000 -t web > server.log 2>&1 &
           sleep 2
