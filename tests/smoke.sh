@@ -24,13 +24,21 @@ expect() {
 	echo "ok: $2 -> $status"
 }
 
+# In debug mode Tracy shows its own page for a 404, possibly with status 500.
+expect_not_found() {
+	local status
+	status=$(curl -sS -m 20 -b "$work/jar" -c "$work/jar" -o "$work/body" -w '%{http_code}' "$base$1")
+	[ "$status" = 404 ] || grep -q 'BadRequestException.*#404' "$work/body" || fail "$1 returned $status, expected 404"
+	echo "ok: $1 -> not found"
+}
+
 expect 200 / 'Nette Starter'
 expect 200 /login
 expect 200 /register
 expect 200 /password
 expect 200 '/?lang=cs' 'Přihlásit se'
-expect 404 '/?lang=xx'
-expect 404 /no-such-page
+expect_not_found '/?lang=xx'
+expect_not_found /no-such-page
 expect 302 /admin/
 
 status=$(curl -sS -m 20 -b "$work/jar" -c "$work/jar" -o "$work/body" -w '%{http_code}' \
