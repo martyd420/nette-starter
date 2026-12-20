@@ -3,6 +3,7 @@ services:
 
 	# Services needing explicit arguments; everything else is registered by search below.
 	- App\Model\Factory\MailerFactory(%mailer%)
+	- App\Model\User\Service\PasswordResetMailer(%appUrl%, %debugMode%)
 	- App\Core\Logger\DatabaseLogger(@nettrine.dbal.connections.log.connection)
 
 

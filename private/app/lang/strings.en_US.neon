@@ -19,3 +19,19 @@ user_not_active: This account is not active.
 too_many_attempts: "Too many failed attempts. Please try again in 15 minutes."
 email_taken: "An account with this e-mail already exists."
 administration: Administration
+forgot_password: Forgot your password?
+reset_password: Password reset
+new_password: New password
+reset_link_sent: "If an account with this e-mail exists, we have sent a link for setting a new password."
+reset_link_invalid: "The link is invalid or has expired. Please request a new one."
+password_changed: "Your password has been changed. You can now log in."
+reset_mail_subject: Password reset
+reset_mail_body: '''
+	Hello,
+
+	use this link to set a new password. It is valid for one hour:
+
+	%url%
+
+	If you did not ask for it, ignore this message. Your password stays the same.
+	'''

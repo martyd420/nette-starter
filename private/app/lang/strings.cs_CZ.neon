@@ -19,3 +19,19 @@ user_not_active: Tento účet není aktivní.
 too_many_attempts: "Příliš mnoho neúspěšných pokusů. Zkuste to prosím znovu za 15 minut."
 email_taken: "Účet s tímto e-mailem už existuje."
 administration: Administrace
+forgot_password: Zapomněli jste heslo?
+reset_password: Obnova hesla
+new_password: Nové heslo
+reset_link_sent: "Pokud účet s tímto e-mailem existuje, poslali jsme na něj odkaz pro nastavení nového hesla."
+reset_link_invalid: "Odkaz je neplatný nebo vypršel. Požádejte prosím o nový."
+password_changed: "Heslo bylo změněno. Nyní se můžete přihlásit."
+reset_mail_subject: Obnova hesla
+reset_mail_body: '''
+	Dobrý den,
+
+	nové heslo si nastavíte pomocí tohoto odkazu. Platí jednu hodinu:
+
+	%url%
+
+	Pokud jste o změnu nežádali, zprávu ignorujte. Heslo zůstává stejné.
+	'''

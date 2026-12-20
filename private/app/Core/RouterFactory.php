@@ -20,6 +20,8 @@ final class RouterFactory
 		$router->withModule('Front')
 			->addRoute('login', 'Login:default')
 			->addRoute('register', 'Register:default')
+			->addRoute('password', 'Password:default')
+			->addRoute('password/reset/<token>', 'Password:reset')
 			->addRoute('<presenter>/<action>[/<id>]', 'Home:default');
 
 		return $router;

@@ -10,3 +10,8 @@ create_account: Create Account
 login: Sign In
 change_language: Change language
 password_too_short: "Password must be at least %d characters long."
+send_reset_link: Send the link
+new_password: New password
+password_again: New password again
+passwords_differ: The passwords do not match
+set_password: Set password

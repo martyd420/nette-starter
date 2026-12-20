@@ -26,9 +26,9 @@ class UserFixture extends AbstractFixture
 		$faker = Factory::create('cs_CZ');
 
 		$admin = new User(
-			'starter@pcdr.cz',
+			'admin@example.com',
 			$this->passwordService->hash('123456'),
-			UserRole::Admin
+			UserRole::SuperAdmin
 		);
 
 		$manager->persist($admin);

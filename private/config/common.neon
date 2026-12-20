@@ -1,6 +1,10 @@
 # see https://doc.nette.org/en/configuring
 
 parameters:
+	# Public URL of the application, e.g. https://example.com. Required outside
+	# debug mode for links in e-mails; it must not be derived from the request.
+	appUrl: null
+
 	# Database credentials belong to local.neon (not committed),
 	# see local.neon.example. Defaults here only document the structure.
 	database:

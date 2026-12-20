@@ -3,6 +3,9 @@
 # Running in Docker? Start from local.docker.neon.example instead.
 
 parameters:
+	# Public URL of the application, required in production for links in e-mails.
+	appUrl: null # 'https://example.com'
+
 	database:
 		host: 127.0.0.1
 		port: 3306
