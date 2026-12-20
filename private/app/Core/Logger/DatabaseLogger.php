@@ -4,14 +4,22 @@ declare(strict_types=1);
 
 namespace App\Core\Logger;
 
-use App\Model\Core\Entity\Log;
-use App\Model\Core\Repository\LogRepository;
+use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
 use Psr\Log\AbstractLogger;
+use Tracy\ILogger;
 
+/**
+ * Writes to the `log` table over its own database connection. Logging therefore
+ * never flushes unfinished entity changes, and a record survives a rollback or
+ * a closed entity manager. If the database is unavailable, the record goes to
+ * Tracy and the application carries on.
+ */
 class DatabaseLogger extends AbstractLogger
 {
 	public function __construct(
-		private LogRepository $logRepository,
+		private Connection $connection,
+		private ILogger $fallbackLogger,
 	) {
 	}
 
@@ -19,12 +27,18 @@ class DatabaseLogger extends AbstractLogger
 	/** @param array<mixed> $context */
 	public function log($level, string|\Stringable $message, array $context = []): void
 	{
-		$log = new Log((string) $level, (string) $message);
-		$encoded = json_encode($context);
-		$log->context = $encoded !== false ? $encoded : '';
-		$log->source = $this->findCaller();
-
-		$this->logRepository->save($log);
+		try {
+			$this->connection->insert('log', [
+				'created_at' => new DateTimeImmutable(),
+				'level' => (string) $level,
+				'message' => (string) $message,
+				'context' => json_encode($context, JSON_PARTIAL_OUTPUT_ON_ERROR) ?: '',
+				'source' => $this->findCaller(),
+			], ['created_at' => 'datetime_immutable']);
+		} catch (\Throwable $e) {
+			$this->fallbackLogger->log("[$level] $message", ILogger::WARNING);
+			$this->fallbackLogger->log($e, ILogger::EXCEPTION);
+		}
 	}
 
 

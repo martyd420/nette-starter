@@ -24,17 +24,6 @@ class LogRepository
 		return $this->repository->find($id);
 	}
 
-	public function save(Log $log): void
-	{
-		$this->entityManager->persist($log);
-		$this->entityManager->flush();
-	}
-
-	public function getEntityManager(): EntityManagerInterface
-	{
-		return $this->entityManager;
-	}
-
 	public function createQueryBuilder(string $alias = 'l'): \Doctrine\ORM\QueryBuilder
 	{
 		return $this->repository->createQueryBuilder($alias);

@@ -86,6 +86,15 @@ nettrine.dbal:
 			user: %database.user%
 			password: %database.password%
 			charset: UTF8MB4
+		# Used only by DatabaseLogger, see the class for the reason.
+		log:
+			host: %database.host%
+			port: %database.port%
+			driver: pdo_mysql
+			dbname: %database.dbname%
+			user: %database.user%
+			password: %database.password%
+			charset: UTF8MB4
 
 nettrine.migrations:
 	directories:
