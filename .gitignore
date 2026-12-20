@@ -1,7 +1,9 @@
 .idea
 private/vendor
 private/temp/*
+!private/temp/.gitkeep
 private/log/*
+!private/log/.gitkeep
 node_modules
 web/assets
 private/config/local.neon
