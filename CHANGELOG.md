@@ -3,7 +3,7 @@
 The starter is copied into your project, so upgrading means porting the changes
 you need. Security fixes are marked.
 
-## Unreleased
+## 0.3.0 - 2026-12-20
 
 ### Fixed
 
