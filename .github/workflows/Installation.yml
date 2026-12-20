@@ -1,0 +1,66 @@
+name: Installation
+
+# Follows the README on a clean copy, the way a new user would.
+on:
+  push:
+  pull_request:
+
+jobs:
+  local:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:lts
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: nsdb
+          MARIADB_USER: nettestarter
+          MARIADB_PASSWORD: nettestarter123
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, intl, mbstring
+          coverage: none
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Export what Composer would download
+        run: mkdir "$RUNNER_TEMP/app" && git archive HEAD | tar -x -C "$RUNNER_TEMP/app"
+      - name: Install
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          composer install --prefer-dist --no-progress
+          composer audit
+          npm ci
+          cp private/config/local.neon.example private/config/local.neon
+          composer db:reset
+          npm run build
+      - name: Run
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          php -S 127.0.0.1:8000 -t web > server.log 2>&1 &
+          sleep 2
+          tests/smoke.sh http://127.0.0.1:8000 admin@example.com 123456
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp private/config/local.docker.neon.example private/config/local.neon
+      - run: docker compose up -d --build
+      - name: Wait for Composer and Vite
+        run: |
+          timeout 240 sh -c 'until curl -fs -o /dev/null http://127.0.0.1:8080/ && curl -fs -o /dev/null http://127.0.0.1:5173/@vite/client; do sleep 3; done'
+      - run: docker compose exec -T -u www-data app composer db:reset
+      - run: tests/smoke.sh http://127.0.0.1:8080 admin@example.com 123456
+      - if: failure()
+        run: docker compose logs --tail 100
+      - name: Production image
+        run: docker build --target prod .
