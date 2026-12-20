@@ -4,6 +4,7 @@ $finder = PhpCsFixer\Finder::create()
 	->in([
 		__DIR__ . '/private/app',
 		__DIR__ . '/private/cli',
+		__DIR__ . '/private/migrations',
 		__DIR__ . '/tests',
 	])
 	->name('*.php')

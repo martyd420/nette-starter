@@ -1,0 +1,10 @@
+# Used instead of private/config/local.neon by the integration tests, so they can
+# never touch a development database. See tests/Integration/bootstrap.php.
+
+parameters:
+	database:
+		host: ::getenv('TEST_DB_HOST')
+		port: ::intval(::getenv('TEST_DB_PORT'))
+		dbname: ::getenv('TEST_DB_NAME')
+		user: ::getenv('TEST_DB_USER')
+		password: ::getenv('TEST_DB_PASSWORD')

@@ -8,6 +8,8 @@ use Nette\Security\Passwords;
 
 class PasswordService
 {
+	public const MinLength = 8;
+
 	public function __construct(
 		private Passwords $passwords,
 	) {

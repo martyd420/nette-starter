@@ -17,3 +17,4 @@ search:
 			- *Logger
 			- *Fixture
 			- *Subscriber
+			- *Command

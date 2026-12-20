@@ -48,9 +48,9 @@
 		"cs:fix": "private/vendor/bin/php-cs-fixer fix",
 		"tester": "private/vendor/bin/tester tests -s",
 		"db:reset": [
-			"php private/cli/console.php orm:schema-tool:drop --force",
 			"rm -rf private/temp/cache/*",
-			"php private/cli/console.php orm:schema-tool:create",
+			"php private/cli/console.php orm:schema-tool:drop --full-database --force",
+			"php private/cli/console.php migrations:migrate --no-interaction",
 			"php private/cli/console.php doctrine:fixtures:load --no-interaction"
 		]
 	},
