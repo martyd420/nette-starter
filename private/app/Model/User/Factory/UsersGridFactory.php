@@ -19,7 +19,12 @@ class UsersGridFactory
 	public function create(): Datagrid
 	{
 		$grid = $this->datagridFactory->create();
-		$grid->setDataSource($this->userRepository->createQueryBuilder());
+		// The fetch join saves one query per row for the profile, which getName() needs.
+		$grid->setDataSource(
+			$this->userRepository->createQueryBuilder('u')
+				->leftJoin('u.profile', 'p')
+				->addSelect('p'),
+		);
 
 		$grid->addColumnNumber('id', 'ID');
 		$grid->addColumnText('email', 'Email')->setFilterText();
@@ -29,8 +34,6 @@ class UsersGridFactory
 		$grid->addAction('edit', 'Edit', 'edit', ['id' => 'id'])
 			->setIcon('pencil')
 			->setClass('btn btn-xs btn-primary');
-
-		//$grid->addAction('userDetail', 'Details', 'UserDetail', ['id' => 'id']);
 
 		return $grid;
 	}
