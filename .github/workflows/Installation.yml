@@ -47,7 +47,16 @@ jobs:
         run: |
           php -S 127.0.0.1:8000 -t web > server.log 2>&1 &
           sleep 2
-          tests/smoke.sh http://127.0.0.1:8000 admin@example.com 123456
+          tests/smoke.sh http://127.0.0.1:8000 admin@example.com 123456 2>&1 | tee smoke.log
+      - name: Show what went wrong
+        if: failure()
+        working-directory: ${{ runner.temp }}/app
+        run: |
+          php -v; php -m | tr '\n' ' '; ls -A private/log
+          annotate() { echo "::error title=$1::$(cut -c1-400 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; }
+          tail -n 5 smoke.log | annotate 'Smoke test'
+          tail -n 15 server.log | annotate 'PHP server'
+          (php -v | head -n 1; pgrep -a php || echo 'the server is not running'; sudo dmesg | tail -n 3) | annotate 'Environment'
 
   docker:
     runs-on: ubuntu-latest

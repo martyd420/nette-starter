@@ -18,7 +18,7 @@ fail() {
 # expect <status> <path> [text the page must contain]
 expect() {
 	local status
-	status=$(curl -sS -m 20 -b "$work/jar" -c "$work/jar" -o "$work/body" -w '%{http_code}' "$base$2")
+	status=$(curl -sS -m 20 -b "$work/jar" -c "$work/jar" -o "$work/body" -w '%{http_code}' "$base$2") || fail "$2: no response"
 	[ "$status" = "$1" ] || fail "$2 returned $status, expected $1"
 	[ -z "${3:-}" ] || grep -qF "$3" "$work/body" || fail "$2 does not contain '$3'"
 	echo "ok: $2 -> $status"
@@ -27,7 +27,7 @@ expect() {
 # In debug mode Tracy shows its own page for a 404, possibly with status 500.
 expect_not_found() {
 	local status
-	status=$(curl -sS -m 20 -b "$work/jar" -c "$work/jar" -o "$work/body" -w '%{http_code}' "$base$1")
+	status=$(curl -sS -m 20 -b "$work/jar" -c "$work/jar" -o "$work/body" -w '%{http_code}' "$base$1") || fail "$1: no response"
 	[ "$status" = 404 ] || grep -q 'BadRequestException.*#404' "$work/body" || fail "$1 returned $status, expected 404"
 	echo "ok: $1 -> not found"
 }
@@ -43,7 +43,7 @@ expect 302 /admin/
 
 status=$(curl -sS -m 20 -b "$work/jar" -c "$work/jar" -o "$work/body" -w '%{http_code}' \
 	--data-urlencode "email=$email" --data-urlencode "password=$password" \
-	--data 'send=1&_do=loginForm-submit' "$base/login")
+	--data 'send=1&_do=loginForm-submit' "$base/login") || fail 'sign-in: no response'
 [ "$status" = 302 ] || [ "$status" = 303 ] || fail "sign-in returned $status"
 echo 'ok: sign-in'
 
