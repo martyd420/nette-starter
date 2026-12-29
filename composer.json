@@ -24,7 +24,7 @@
 		"nettrine/fixtures": "^0.9.0",
 		"nettrine/migrations": "^0.10.1",
 		"contributte/console": "^0.11.0",
-		"contributte/event-dispatcher": "^0.9.1",
+		"contributte/event-dispatcher": "^0.10.0",
 		"ublaboo/datagrid": "^7.1",
 		"contributte/translation": "^2.0",
 		"orisai/tracy-pets": "^1.0"

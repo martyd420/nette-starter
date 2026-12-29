@@ -3,6 +3,20 @@
 The starter is copied into your project, so upgrading means porting the changes
 you need. Security fixes are marked.
 
+## Unreleased
+
+### Fixed
+
+- **Security:** `nette/php-generator` and `nette/utils` updated because of advisories.
+- **Security:** Adminer up to 6.3.3 lets anyone who can open its login page run code
+  on the server. If you use the Docker stack, get the fixed image with
+  `docker compose pull adminer && docker compose up -d adminer`.
+
+### Changed
+
+- `contributte/event-dispatcher` updated to 0.10. If you set its `debug` option, it
+  is now a structure (`panel`, `deep`) instead of a boolean.
+
 ## 0.3.0 - 2026-12-20
 
 ### Fixed
